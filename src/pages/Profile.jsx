@@ -1,16 +1,15 @@
 import { useState, useEffect } from 'react'
-import { Menu, Mail, Phone, BookOpen, Sun, Moon, Pencil, X, Check, Building2, Shield } from 'lucide-react'
-import Sidebar from '../components/Sidebar'
+import { Pencil, X, Check } from 'lucide-react'
+import AppShell from '../components/AppShell'
+import PageHeader from '../components/PageHeader'
+import Loader from '../components/Loader'
 import Dropdown from '../components/Dropdown'
-import { useTheme } from '../context/ThemeContext'
 import { getMe, updateProfile, getCollegeAdmin } from '../api'
 
 const COURSES = ['BCA', 'BBA', 'BCOM', 'MBA', 'MCA', 'MCOM']
 const SEMESTERS = ['1', '2', '3', '4', '5', '6']
 
 export default function Profile() {
-  const { dark, toggle } = useTheme()
-  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [user, setUser] = useState(null)
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -47,15 +46,14 @@ export default function Profile() {
         semester: form.semester,
       })
       setUser(res.user)
-      setForm(prev => ({
-        ...prev,
+      setForm({
         name: res.user.name || '',
         phone: res.user.phone || '',
         department: res.user.department || '',
         course: res.user.course || '',
         enrollment: res.user.enrollment || '',
         semester: res.user.semester || '',
-      }))
+      })
       setEditing(false)
     } catch (err) {
       alert(err.message)
@@ -78,165 +76,225 @@ export default function Profile() {
 
   if (!user) {
     return (
-      <div className="flex min-h-screen w-full bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 lg:bg-fixed">
-        <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-        <div className="flex-1 ml-0 md:ml-64 flex items-center justify-center">
-          <div className="text-gray-400 dark:text-gray-500">Loading...</div>
-        </div>
-      </div>
+      <AppShell contextLabel="Account / Profile" maxWidth="max-w-4xl">
+        <Loader label="Loading profile" />
+      </AppShell>
     )
   }
 
   const isStudent = user.role === 'Student'
 
+  const headerActions = !editing ? (
+    <button
+      type="button"
+      onClick={() => setEditing(true)}
+      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-[13px] font-medium bg-surface hover:bg-raised border border-line text-ink btn-press cursor-pointer"
+    >
+      <Pencil size={14} strokeWidth={1.5} />
+      Edit profile
+    </button>
+  ) : (
+    <>
+      <button
+        type="button"
+        onClick={cancel}
+        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-[13px] font-medium bg-surface hover:bg-raised border border-line text-ink-2 btn-press cursor-pointer"
+      >
+        <X size={14} strokeWidth={1.5} />
+        Cancel
+      </button>
+      <button
+        type="button"
+        onClick={handleSave}
+        disabled={saving}
+        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-[13px] font-medium bg-accent hover:bg-accent-hover text-accent-ink btn-press btn-highlight disabled:opacity-50 cursor-pointer"
+      >
+        <Check size={14} strokeWidth={1.5} />
+        {saving ? 'Saving' : 'Save changes'}
+      </button>
+    </>
+  )
+
   return (
-    <div className="flex min-h-screen w-full bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 lg:bg-fixed overflow-x-hidden">
-      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <div className="flex-1 ml-0 md:ml-64 flex flex-col min-h-screen min-w-0">
-        <header className="sticky top-0 z-30 flex items-center gap-4 px-6 md:px-8 h-16 bg-white/85 backdrop-blur-lg border-b border-gray-200 dark:bg-gray-900/85 dark:border-gray-700/50">
-          <button onClick={() => setSidebarOpen(true)} className="md:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 cursor-pointer"><Menu size={22} /></button>
-          <h1 className="text-lg font-bold text-gray-900 dark:text-white">My Profile</h1>
-          <button onClick={toggle} className="ml-auto p-2 rounded-lg text-gray-600 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white transition-all cursor-pointer" aria-label="Toggle theme">
-            {dark ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
-        </header>
+    <AppShell contextLabel="Account / Profile" headerRight={headerActions} maxWidth="max-w-4xl">
+      <PageHeader
+        title="Profile"
+        subtitle={`${user.role} account details and campus contact information`}
+      />
 
-        <main className="flex-1 p-6 md:p-8 max-w-4xl w-full animate-fadeIn">
-          <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-gray-200 dark:border-white/10 shadow-sm p-6 md:p-8 mb-6">
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
-              <div className="relative">
-                <div className="w-20 h-20 rounded-2xl bg-[#6C5CE7] dark:bg-[#7C5CFF] flex items-center justify-center text-white font-bold text-2xl">{user.name?.[0] || 'U'}</div>
-              </div>
-              <div className="flex-1 text-center sm:text-left">
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{user.name}</h1>
-                <p className="text-sm text-gray-500 dark:text-[#94A3B8] mt-0.5">{user.role} · {user.email}</p>
-                <div className="flex flex-wrap gap-2 mt-3 justify-center sm:justify-start">
-                  {user.semester && <span className="flex items-center gap-1.5 text-xs font-medium text-[#6C5CE7] dark:text-[#7C5CFF] bg-[#EDE9FE] dark:bg-[rgba(124,92,255,0.15)] px-3 py-1 rounded-lg"><BookOpen size={13} /> {user.semester} Semester</span>}
-                  <span className="flex items-center gap-1.5 text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1 rounded-lg dark:text-gray-300 dark:bg-gray-800"><Mail size={13} /> {user.email}</span>
-                  {user.phone && <span className="flex items-center gap-1.5 text-xs font-medium text-gray-600 bg-gray-100 px-3 py-1 rounded-lg dark:text-gray-300 dark:bg-gray-800"><Phone size={13} /> {user.phone}</span>}
-                </div>
-              </div>
-              {!editing ? (
-                <button onClick={() => setEditing(true)} className="flex items-center gap-2 text-sm font-semibold bg-[#6C5CE7] text-white px-4 py-2 rounded-xl hover:bg-[#5B4BD6] dark:bg-[#7C5CFF] dark:hover:bg-[#6B4BEE] transition-all cursor-pointer shrink-0"><Pencil size={15} /> Edit Profile</button>
-              ) : (
-                <div className="flex items-center gap-2 shrink-0">
-                  <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 text-sm font-semibold bg-[#10B981] text-white px-4 py-2 rounded-xl hover:bg-[#059669] transition-all cursor-pointer disabled:opacity-50"><Check size={15} /> {saving ? 'Saving...' : 'Save'}</button>
-                  <button onClick={cancel} className="flex items-center gap-2 text-sm font-semibold bg-gray-200 text-gray-700 px-4 py-2 rounded-xl hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 transition-all cursor-pointer"><X size={15} /> Cancel</button>
-                </div>
+      <section className="bg-surface border border-line rounded-2xl p-6 surface-shadow mb-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+          <div className="w-16 h-16 rounded-xl bg-accent text-accent-ink flex items-center justify-center text-[22px] font-medium shrink-0">
+            {user.name?.[0] || 'U'}
+          </div>
+          <div className="flex-1 min-w-0">
+            <h2 className="text-[20px] font-medium text-ink leading-tight">{user.name}</h2>
+            <p className="text-[13px] text-ink-2 mt-1 font-mono">{user.email}</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[12px] text-ink-3">
+              <span>{user.role}</span>
+              {user.college_name && <span>· {user.college_name}</span>}
+              {user.semester && <span className="font-mono tabular-nums">· Semester {user.semester}</span>}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {isStudent && (
+        <section className="bg-surface border border-line rounded-2xl surface-shadow mb-6 overflow-hidden">
+          <div className="px-6 py-4 border-b border-line">
+            <h3 className="text-[15px] font-medium text-ink">College &amp; admin contact</h3>
+          </div>
+          <div className="grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-line">
+            <div className="p-6">
+              <p className="text-[12px] text-ink-3 mb-1.5">College</p>
+              <p className="text-[14px] font-medium text-ink">{user.college_name || 'Not assigned'}</p>
+            </div>
+            <div className="p-6">
+              <p className="text-[12px] text-ink-3 mb-1.5">Primary admin</p>
+              <p className="text-[14px] font-medium text-ink">{adminInfo?.name || 'Not available'}</p>
+              {adminInfo?.email && (
+                <a href={`mailto:${adminInfo.email}`} className="text-[13px] font-mono text-accent-text hover:underline block mt-0.5">
+                  {adminInfo.email}
+                </a>
               )}
+              {adminInfo?.department && <p className="text-[12px] text-ink-3 mt-0.5">{adminInfo.department}</p>}
             </div>
           </div>
+        </section>
+      )}
 
-          {isStudent && (
-            <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-gray-200 dark:border-white/10 shadow-sm p-6 mb-6">
-              <div className="flex items-center gap-2.5 mb-5">
-                <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] dark:bg-[rgba(124,92,255,0.15)] flex items-center justify-center"><Building2 size={18} className="text-[#6C5CE7] dark:text-[#7C5CFF]" /></div>
-                <h2 className="font-bold text-gray-900 dark:text-white">College &amp; Admin Details</h2>
-              </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700/30">
-                  <p className="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2">College</p>
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white">{user.college_name || 'N/A'}</p>
-                </div>
-                <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700/30">
-                  <p className="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2">Admin</p>
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white">{adminInfo?.name || 'N/A'}</p>
-                  {adminInfo?.email && <a href={`mailto:${adminInfo.email}`} className="text-xs text-[#6C5CE7] dark:text-[#7C5CFF] hover:underline block mt-0.5">{adminInfo.email}</a>}
-                  {adminInfo?.department && <p className="text-xs text-gray-500 dark:text-[#94A3B8] mt-0.5">{adminInfo.department}</p>}
-                  {!adminInfo && <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Loading...</p>}
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-gray-200 dark:border-white/10 shadow-sm p-6">
-              <div className="flex items-center gap-2.5 mb-5">
-                <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] dark:bg-[rgba(124,92,255,0.15)] flex items-center justify-center"><BookOpen size={18} className="text-[#6C5CE7] dark:text-[#7C5CFF]" /></div>
-                <h2 className="font-bold text-gray-900 dark:text-white">{isStudent ? 'Academic Information' : 'Department Information'}</h2>
-              </div>
-              <div className="space-y-0">
-                {isStudent ? (
-                  <>
-                    <div className="flex items-center justify-between py-3 border-b border-gray-50 dark:border-gray-800">
-                      <span className="text-sm text-gray-500 dark:text-[#94A3B8]">Course</span>
-                      {editing ? (
-                        <Dropdown value={form.course} onChange={val => setForm(p => ({ ...p, course: val }))} options={[{ value: '', label: 'Select' }, ...COURSES.map(c => ({ value: c, label: c }))]} className="w-32" />
-                      ) : (
-                        <span className="text-sm font-semibold text-gray-900 dark:text-white">{form.course || 'N/A'}</span>
-                      )}
-                    </div>
-                    <div className="flex items-center justify-between py-3 border-b border-gray-50 dark:border-gray-800">
-                      <span className="text-sm text-gray-500 dark:text-[#94A3B8]">Enrollment No.</span>
-                      {editing ? (
-                        <input type="text" value={form.enrollment} onChange={e => setForm(p => ({ ...p, enrollment: e.target.value }))} className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-sm text-gray-900 dark:text-white outline-none focus:border-[#6C5CE7] w-32 text-right" placeholder="e.g. 2024BCA001" />
-                      ) : (
-                        <span className="text-sm font-semibold text-gray-900 dark:text-white">{form.enrollment || 'N/A'}</span>
-                      )}
-                    </div>
-                    <div className="flex items-center justify-between py-3 border-b border-gray-50 dark:border-gray-800">
-                      <span className="text-sm text-gray-500 dark:text-[#94A3B8]">Current Semester</span>
-                      {editing ? (
-                        <Dropdown value={form.semester} onChange={val => setForm(p => ({ ...p, semester: val }))} options={[{ value: '', label: 'Select' }, ...SEMESTERS.map(s => ({ value: s, label: s }))]} className="w-20" />
-                      ) : (
-                        <span className="text-sm font-semibold text-gray-900 dark:text-white">{form.semester ? `${form.semester} Semester` : 'N/A'}</span>
-                      )}
-                    </div>
-                    <div className="flex items-center justify-between py-3">
-                      <span className="text-sm text-gray-500 dark:text-[#94A3B8]">Department</span>
-                      {editing ? (
-                        <input type="text" value={form.department} onChange={e => setForm(p => ({ ...p, department: e.target.value }))} className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-sm text-gray-900 dark:text-white outline-none focus:border-[#6C5CE7] w-32 text-right" placeholder="e.g. Computer Science" />
-                      ) : (
-                        <span className="text-sm font-semibold text-gray-900 dark:text-white">{form.department || 'N/A'}</span>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex items-center justify-between py-3 border-b border-gray-50 dark:border-gray-800">
-                      <span className="text-sm text-gray-500 dark:text-[#94A3B8]">Name</span>
-                      {editing ? (
-                        <input type="text" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-sm text-gray-900 dark:text-white outline-none focus:border-[#6C5CE7] w-40 text-right" />
-                      ) : (
-                        <span className="text-sm font-semibold text-gray-900 dark:text-white">{form.name}</span>
-                      )}
-                    </div>
-                    <div className="flex items-center justify-between py-3">
-                      <span className="text-sm text-gray-500 dark:text-[#94A3B8]">Department</span>
-                      {editing ? (
-                        <input type="text" value={form.department} onChange={e => setForm(p => ({ ...p, department: e.target.value }))} className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-sm text-gray-900 dark:text-white outline-none focus:border-[#6C5CE7] w-32 text-right" placeholder="e.g. Administration" />
-                      ) : (
-                        <span className="text-sm font-semibold text-gray-900 dark:text-white">{form.department || 'N/A'}</span>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-gray-200 dark:border-white/10 shadow-sm p-6">
-              <div className="flex items-center gap-2.5 mb-5">
-                <div className="w-9 h-9 rounded-xl bg-[#EDE9FE] dark:bg-[rgba(124,92,255,0.15)] flex items-center justify-center"><Mail size={18} className="text-[#6C5CE7] dark:text-[#7C5CFF]" /></div>
-                <h2 className="font-bold text-gray-900 dark:text-white">Contact Information</h2>
-              </div>
-              <div className="space-y-0">
-                <div className="flex items-center justify-between py-3 border-b border-gray-50 dark:border-gray-800">
-                  <span className="text-sm text-gray-500 dark:text-[#94A3B8]">Email</span>
-                  <a href={`mailto:${user.email}`} className="text-sm font-semibold text-[#6C5CE7] dark:text-[#7C5CFF] hover:underline">{user.email}</a>
-                </div>
-                <div className="flex items-center justify-between py-3">
-                  <span className="text-sm text-gray-500 dark:text-[#94A3B8]">Phone</span>
+      <div className="grid md:grid-cols-2 gap-6">
+        <section className="bg-surface border border-line rounded-2xl surface-shadow overflow-hidden">
+          <div className="px-6 py-4 border-b border-line">
+            <h3 className="text-[15px] font-medium text-ink">
+              {isStudent ? 'Academic information' : 'Department information'}
+            </h3>
+          </div>
+          <div className="divide-y divide-line px-6">
+            {isStudent ? (
+              <>
+                <Row label="Course">
                   {editing ? (
-                    <input type="text" value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-sm text-gray-900 dark:text-white outline-none focus:border-[#6C5CE7] w-32 text-right" placeholder="e.g. +91 9876543210" />
+                    <Dropdown
+                      value={form.course}
+                      onChange={val => setForm(p => ({ ...p, course: val }))}
+                      options={[{ value: '', label: 'Select' }, ...COURSES.map(c => ({ value: c, label: c }))]}
+                      className="w-32"
+                    />
                   ) : (
-                    <span className="text-sm font-semibold text-gray-900 dark:text-white">{user.phone || 'Not provided'}</span>
+                    <span className="text-[14px] font-medium text-ink">{form.course || '—'}</span>
                   )}
-                </div>
-              </div>
-            </div>
+                </Row>
+                <Row label="Enrollment no.">
+                  {editing ? (
+                    <input
+                      type="text"
+                      value={form.enrollment}
+                      onChange={e => setForm(p => ({ ...p, enrollment: e.target.value }))}
+                      placeholder="2024BCA001"
+                      className="h-9 bg-canvas border border-line rounded-lg px-2.5 text-[13px] font-mono text-ink outline-none focus:border-accent w-36 text-right"
+                    />
+                  ) : (
+                    <span className="text-[13px] font-mono font-medium text-ink tabular-nums">{form.enrollment || '—'}</span>
+                  )}
+                </Row>
+                <Row label="Semester">
+                  {editing ? (
+                    <Dropdown
+                      value={form.semester}
+                      onChange={val => setForm(p => ({ ...p, semester: val }))}
+                      options={[{ value: '', label: 'Select' }, ...SEMESTERS.map(s => ({ value: s, label: s }))]}
+                      className="w-24"
+                    />
+                  ) : (
+                    <span className="text-[14px] font-medium text-ink tabular-nums">
+                      {form.semester ? `Semester ${form.semester}` : '—'}
+                    </span>
+                  )}
+                </Row>
+                <Row label="Department">
+                  {editing ? (
+                    <input
+                      type="text"
+                      value={form.department}
+                      onChange={e => setForm(p => ({ ...p, department: e.target.value }))}
+                      placeholder="Computer Science"
+                      className="h-9 bg-canvas border border-line rounded-lg px-2.5 text-[13px] text-ink outline-none focus:border-accent w-40 text-right"
+                    />
+                  ) : (
+                    <span className="text-[14px] font-medium text-ink">{form.department || '—'}</span>
+                  )}
+                </Row>
+              </>
+            ) : (
+              <>
+                <Row label="Full name">
+                  {editing ? (
+                    <input
+                      type="text"
+                      value={form.name}
+                      onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
+                      className="h-9 bg-canvas border border-line rounded-lg px-2.5 text-[13px] text-ink outline-none focus:border-accent w-44 text-right"
+                    />
+                  ) : (
+                    <span className="text-[14px] font-medium text-ink">{form.name}</span>
+                  )}
+                </Row>
+                <Row label="Department">
+                  {editing ? (
+                    <input
+                      type="text"
+                      value={form.department}
+                      onChange={e => setForm(p => ({ ...p, department: e.target.value }))}
+                      placeholder="Administration"
+                      className="h-9 bg-canvas border border-line rounded-lg px-2.5 text-[13px] text-ink outline-none focus:border-accent w-40 text-right"
+                    />
+                  ) : (
+                    <span className="text-[14px] font-medium text-ink">{form.department || '—'}</span>
+                  )}
+                </Row>
+              </>
+            )}
           </div>
-        </main>
+        </section>
+
+        <section className="bg-surface border border-line rounded-2xl surface-shadow overflow-hidden">
+          <div className="px-6 py-4 border-b border-line">
+            <h3 className="text-[15px] font-medium text-ink">Contact information</h3>
+          </div>
+          <div className="divide-y divide-line px-6">
+            <Row label="Email">
+              <a href={`mailto:${user.email}`} className="text-[13px] font-mono text-accent-text hover:underline truncate max-w-[200px]">
+                {user.email}
+              </a>
+            </Row>
+            <Row label="Phone">
+              {editing ? (
+                <input
+                  type="text"
+                  value={form.phone}
+                  onChange={e => setForm(p => ({ ...p, phone: e.target.value }))}
+                  placeholder="+91 98765 43210"
+                  className="h-9 bg-canvas border border-line rounded-lg px-2.5 text-[13px] font-mono text-ink outline-none focus:border-accent w-40 text-right"
+                />
+              ) : (
+                <span className="text-[13px] font-mono font-medium text-ink tabular-nums">
+                  {user.phone || 'Not provided'}
+                </span>
+              )}
+            </Row>
+          </div>
+        </section>
       </div>
+    </AppShell>
+  )
+}
+
+function Row({ label, children }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-3.5 min-h-[52px]">
+      <span className="text-[13px] text-ink-2">{label}</span>
+      {children}
     </div>
   )
 }

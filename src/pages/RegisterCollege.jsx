@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Mail, Lock, User, Eye, EyeOff, AlertCircle, Loader2, CheckCircle2, Building2, Hash } from 'lucide-react'
+import { Mail, Lock, User, Eye, EyeOff, AlertCircle, Loader2, Building2, Hash, Sun, Moon } from 'lucide-react'
+import Logo from '../components/Logo'
+import { useTheme } from '../context/ThemeContext'
 import { registerCollege } from '../api'
 
 export default function RegisterCollege() {
   const navigate = useNavigate()
+  const { dark, toggle } = useTheme()
   const [form, setForm] = useState({
     name: '', code: '', address: '',
     adminName: '', adminEmail: '', adminPassword: '', confirmPassword: '',
@@ -29,7 +32,7 @@ export default function RegisterCollege() {
     if (!form.adminEmail) errs.adminEmail = 'Admin email is required'
     else if (!/\S+@\S+\.\S+/.test(form.adminEmail)) errs.adminEmail = 'Enter a valid email'
     if (!form.adminPassword) errs.adminPassword = 'Password is required'
-    else if (form.adminPassword.length < 6) errs.adminPassword = 'Min 6 characters'
+    else if (form.adminPassword.length < 6) errs.adminPassword = 'Minimum 6 characters'
     if (form.adminPassword !== form.confirmPassword) errs.confirmPassword = 'Passwords do not match'
     return errs
   }
@@ -61,88 +64,129 @@ export default function RegisterCollege() {
   }
 
   return (
-    <div className="min-h-screen flex bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800">
-      <div className="hidden lg:flex w-1/2 bg-[#6C5CE7] dark:bg-[#7C5CFF] items-center justify-center p-12 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <svg viewBox="0 0 400 300" className="w-full h-full"><circle cx="200" cy="160" r="120" fill="white" /><rect x="80" y="100" width="60" height="80" rx="6" fill="white" /><rect x="85" y="105" width="50" height="8" rx="2" fill="white" opacity="0.7" /><rect x="85" y="118" width="50" height="8" rx="2" fill="white" opacity="0.7" /><rect x="85" y="131" width="50" height="8" rx="2" fill="white" opacity="0.7" /><rect x="260" y="80" width="60" height="100" rx="6" fill="white" /><rect x="265" y="85" width="50" height="8" rx="2" fill="white" opacity="0.7" /><rect x="265" y="98" width="50" height="8" rx="2" fill="white" opacity="0.7" /><rect x="265" y="111" width="50" height="8" rx="2" fill="white" opacity="0.7" /></svg>
+    <div className="min-h-screen w-full flex bg-canvas text-ink overflow-x-hidden">
+      <div className="hidden lg:flex w-[44%] max-w-xl bg-[#124e3b] text-[#f4f1ea] flex-col justify-between p-12 border-r border-black/10">
+        <Link to="/" className="inline-flex items-center gap-2.5 text-[16px] font-semibold tracking-tight text-[#f4f1ea]">
+          <Logo size={26} inverted />
+          <span>NexCampus</span>
+        </Link>
+
+        <div>
+          <p className="text-[12px] font-mono text-[#a7d7c5] mb-4">Institution setup</p>
+          <h1 className="font-display text-[38px] leading-[1.12] tracking-[-0.02em] font-normal text-[#f4f1ea]">
+            Register your college
+          </h1>
+          <p className="text-[14px] leading-[1.6] text-[#d5e4dd] mt-4 max-w-sm">
+            Set up an admin account to publish notices, schedule events, upload study materials, and review student complaints.
+          </p>
         </div>
-        <div className="relative z-10 text-center text-white">
-          <Link to="/" className="inline-flex items-center gap-2.5 text-white text-xl font-bold mb-8">
-            <svg width="36" height="36" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="white" /><path d="M8 22V12L16 6L24 12V22H20V16L16 20L12 16V22H8Z" fill="#6C5CE7" /></svg>
-            <span>Campus<span className="text-[#EDE9FE]">360</span></span>
-          </Link>
-          <h1 className="text-3xl font-extrabold mb-3">Register Your College</h1>
-          <p className="text-[#EDE9FE] max-w-sm mx-auto">Create a college account to manage notices, events, and students.</p>
+
+        <div className="pt-6 border-t border-white/15 flex items-center justify-between text-[12px] font-mono text-[#a7d7c5] tabular-nums">
+          <span>Admin onboarding</span>
+          <span>2026</span>
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center p-8 dark:bg-[#0F172A]">
-        <div className="w-full max-w-sm">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">College Registration</h2>
-          <p className="text-sm text-gray-500 dark:text-[#94A3B8] mb-6">Enter college details and admin information.</p>
+      <div className="flex-1 flex flex-col">
+        <div className="flex items-center justify-between px-6 h-16">
+          <Link to="/" className="inline-flex lg:hidden items-center gap-2.5 text-[15px] font-semibold text-ink">
+            <Logo size={24} />
+            <span>NexCampus</span>
+          </Link>
+          <button
+            type="button"
+            onClick={toggle}
+            className="ml-auto w-9 h-9 flex items-center justify-center rounded-lg text-ink-2 hover:bg-raised hover:text-ink btn-press cursor-pointer"
+            aria-label="Toggle theme"
+          >
+            {dark ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
+          </button>
+        </div>
 
-          {submitError && (
-            <div className="flex items-center gap-2.5 bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-5">
-              <AlertCircle size={18} /> <span>{submitError}</span>
-            </div>
-          )}
+        <div className="flex-1 flex items-center justify-center px-6 pb-12 pt-2">
+          <div className="w-full max-w-sm animate-enter">
+            <h2 className="text-[28px] leading-[1.15] tracking-[-0.015em] font-medium text-ink">
+              College registration
+            </h2>
+            <p className="text-[14px] text-ink-2 mt-1.5 mb-6">
+              Add institution details and the primary administrator account
+            </p>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="p-3 bg-[#EDE9FE] dark:bg-[rgba(124,92,255,0.1)] rounded-xl">
-              <p className="text-xs font-semibold text-[#6C5CE7] dark:text-[#7C5CFF] mb-2">College Details</p>
-              <div className="space-y-3">
-                <div className={`flex items-center gap-3 bg-white dark:bg-gray-800 border rounded-xl px-3.5 ${errors.name ? 'border-red-400' : 'border-gray-200 dark:border-white/10'}`}>
-                  <Building2 size={18} className="text-gray-400 shrink-0" />
-                  <input type="text" name="name" value={form.name} onChange={handleChange} placeholder="College Name" className="flex-1 bg-transparent border-none outline-none py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400" />
+            {submitError && (
+              <div className="flex items-center gap-2 bg-bad/10 border border-bad/25 text-bad text-[13px] px-3 py-2.5 rounded-lg mb-5">
+                <AlertCircle size={16} strokeWidth={1.5} className="shrink-0" />
+                <span>{submitError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="p-4 rounded-xl border border-line bg-surface space-y-3">
+                <p className="text-[13px] font-medium text-ink">College details</p>
+                <div>
+                  <div className={`flex items-center gap-2.5 h-10 bg-canvas border rounded-lg px-3 transition-colors duration-150 focus-within:border-accent ${errors.name ? 'border-bad' : 'border-line'}`}>
+                    <Building2 size={16} strokeWidth={1.5} className="text-ink-3 shrink-0" />
+                    <input type="text" name="name" value={form.name} onChange={handleChange} placeholder="College name" className="flex-1 bg-transparent border-none outline-none text-[14px] text-ink placeholder:text-ink-3 min-w-0" />
+                  </div>
+                  {errors.name && <p className="text-[12px] text-bad mt-1">{errors.name}</p>}
                 </div>
-                {errors.name && <p className="text-xs text-red-500">{errors.name}</p>}
-                <div className={`flex items-center gap-3 bg-white dark:bg-gray-800 border rounded-xl px-3.5 ${errors.code ? 'border-red-400' : 'border-gray-200 dark:border-white/10'}`}>
-                  <Hash size={18} className="text-gray-400 shrink-0" />
-                  <input type="text" name="code" value={form.code} onChange={handleChange} placeholder="College Code (e.g. ABC123)" className="flex-1 bg-transparent border-none outline-none py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400" />
+                <div>
+                  <div className={`flex items-center gap-2.5 h-10 bg-canvas border rounded-lg px-3 transition-colors duration-150 focus-within:border-accent ${errors.code ? 'border-bad' : 'border-line'}`}>
+                    <Hash size={16} strokeWidth={1.5} className="text-ink-3 shrink-0" />
+                    <input type="text" name="code" value={form.code} onChange={handleChange} placeholder="College code (e.g. NIT01)" className="flex-1 bg-transparent border-none outline-none text-[14px] text-ink placeholder:text-ink-3 min-w-0 font-mono" />
+                  </div>
+                  {errors.code && <p className="text-[12px] text-bad mt-1">{errors.code}</p>}
                 </div>
-                {errors.code && <p className="text-xs text-red-500">{errors.code}</p>}
-                <div className="flex items-center gap-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-white/10 rounded-xl px-3.5">
-                  <Building2 size={18} className="text-gray-400 shrink-0" />
-                  <input type="text" name="address" value={form.address} onChange={handleChange} placeholder="Address (optional)" className="flex-1 bg-transparent border-none outline-none py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400" />
+                <div className="flex items-center gap-2.5 h-10 bg-canvas border border-line rounded-lg px-3 transition-colors duration-150 focus-within:border-accent">
+                  <Building2 size={16} strokeWidth={1.5} className="text-ink-3 shrink-0" />
+                  <input type="text" name="address" value={form.address} onChange={handleChange} placeholder="Address (optional)" className="flex-1 bg-transparent border-none outline-none text-[14px] text-ink placeholder:text-ink-3 min-w-0" />
                 </div>
               </div>
-            </div>
 
-            <div className="p-3 bg-[#EDE9FE] dark:bg-[rgba(124,92,255,0.1)] rounded-xl">
-              <p className="text-xs font-semibold text-[#6C5CE7] dark:text-[#7C5CFF] mb-2">Admin Account</p>
-              <div className="space-y-3">
-                <div className={`flex items-center gap-3 bg-white dark:bg-gray-800 border rounded-xl px-3.5 ${errors.adminName ? 'border-red-400' : 'border-gray-200 dark:border-white/10'}`}>
-                  <User size={18} className="text-gray-400 shrink-0" />
-                  <input type="text" name="adminName" value={form.adminName} onChange={handleChange} placeholder="Admin Name" className="flex-1 bg-transparent border-none outline-none py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400" />
+              <div className="p-4 rounded-xl border border-line bg-surface space-y-3">
+                <p className="text-[13px] font-medium text-ink">Admin account</p>
+                <div>
+                  <div className={`flex items-center gap-2.5 h-10 bg-canvas border rounded-lg px-3 transition-colors duration-150 focus-within:border-accent ${errors.adminName ? 'border-bad' : 'border-line'}`}>
+                    <User size={16} strokeWidth={1.5} className="text-ink-3 shrink-0" />
+                    <input type="text" name="adminName" value={form.adminName} onChange={handleChange} placeholder="Admin name" className="flex-1 bg-transparent border-none outline-none text-[14px] text-ink placeholder:text-ink-3 min-w-0" />
+                  </div>
+                  {errors.adminName && <p className="text-[12px] text-bad mt-1">{errors.adminName}</p>}
                 </div>
-                {errors.adminName && <p className="text-xs text-red-500">{errors.adminName}</p>}
-                <div className={`flex items-center gap-3 bg-white dark:bg-gray-800 border rounded-xl px-3.5 ${errors.adminEmail ? 'border-red-400' : 'border-gray-200 dark:border-white/10'}`}>
-                  <Mail size={18} className="text-gray-400 shrink-0" />
-                  <input type="email" name="adminEmail" value={form.adminEmail} onChange={handleChange} placeholder="Admin Email" className="flex-1 bg-transparent border-none outline-none py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400" />
+                <div>
+                  <div className={`flex items-center gap-2.5 h-10 bg-canvas border rounded-lg px-3 transition-colors duration-150 focus-within:border-accent ${errors.adminEmail ? 'border-bad' : 'border-line'}`}>
+                    <Mail size={16} strokeWidth={1.5} className="text-ink-3 shrink-0" />
+                    <input type="email" name="adminEmail" value={form.adminEmail} onChange={handleChange} placeholder="Admin email" className="flex-1 bg-transparent border-none outline-none text-[14px] text-ink placeholder:text-ink-3 min-w-0" />
+                  </div>
+                  {errors.adminEmail && <p className="text-[12px] text-bad mt-1">{errors.adminEmail}</p>}
                 </div>
-                {errors.adminEmail && <p className="text-xs text-red-500">{errors.adminEmail}</p>}
-                <div className={`flex items-center gap-3 bg-white dark:bg-gray-800 border rounded-xl px-3.5 ${errors.adminPassword ? 'border-red-400' : 'border-gray-200 dark:border-white/10'}`}>
-                  <Lock size={18} className="text-gray-400 shrink-0" />
-                  <input type={showPw ? 'text' : 'password'} name="adminPassword" value={form.adminPassword} onChange={handleChange} placeholder="Password (min 6 chars)" className="flex-1 bg-transparent border-none outline-none py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400" />
-                  <button type="button" onClick={() => setShowPw(!showPw)} className="text-gray-400 hover:text-gray-600 cursor-pointer">
-                    {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
+                <div>
+                  <div className={`flex items-center gap-2.5 h-10 bg-canvas border rounded-lg px-3 transition-colors duration-150 focus-within:border-accent ${errors.adminPassword ? 'border-bad' : 'border-line'}`}>
+                    <Lock size={16} strokeWidth={1.5} className="text-ink-3 shrink-0" />
+                    <input type={showPw ? 'text' : 'password'} name="adminPassword" value={form.adminPassword} onChange={handleChange} placeholder="Password (min 6 chars)" className="flex-1 bg-transparent border-none outline-none text-[14px] text-ink placeholder:text-ink-3 min-w-0" />
+                    <button type="button" onClick={() => setShowPw(v => !v)} className="text-ink-3 hover:text-ink btn-press cursor-pointer" aria-label={showPw ? 'Hide password' : 'Show password'}>
+                      {showPw ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
+                    </button>
+                  </div>
+                  {errors.adminPassword && <p className="text-[12px] text-bad mt-1">{errors.adminPassword}</p>}
                 </div>
-                {errors.adminPassword && <p className="text-xs text-red-500">{errors.adminPassword}</p>}
-                <div className={`flex items-center gap-3 bg-white dark:bg-gray-800 border rounded-xl px-3.5 ${errors.confirmPassword ? 'border-red-400' : 'border-gray-200 dark:border-white/10'}`}>
-                  <Lock size={18} className="text-gray-400 shrink-0" />
-                  <input type="password" name="confirmPassword" value={form.confirmPassword} onChange={handleChange} placeholder="Confirm Password" className="flex-1 bg-transparent border-none outline-none py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400" />
+                <div>
+                  <div className={`flex items-center gap-2.5 h-10 bg-canvas border rounded-lg px-3 transition-colors duration-150 focus-within:border-accent ${errors.confirmPassword ? 'border-bad' : 'border-line'}`}>
+                    <Lock size={16} strokeWidth={1.5} className="text-ink-3 shrink-0" />
+                    <input type="password" name="confirmPassword" value={form.confirmPassword} onChange={handleChange} placeholder="Confirm password" className="flex-1 bg-transparent border-none outline-none text-[14px] text-ink placeholder:text-ink-3 min-w-0" />
+                  </div>
+                  {errors.confirmPassword && <p className="text-[12px] text-bad mt-1">{errors.confirmPassword}</p>}
                 </div>
-                {errors.confirmPassword && <p className="text-xs text-red-500">{errors.confirmPassword}</p>}
               </div>
-            </div>
 
-            <button type="submit" disabled={loading} className="w-full flex items-center justify-center gap-2 bg-[#6C5CE7] text-white py-3 rounded-xl font-semibold hover:bg-[#5B4BD6] dark:bg-[#7C5CFF] dark:hover:bg-[#6B4BEE] transition-all disabled:opacity-70 cursor-pointer">
-              {loading ? <><Loader2 size={18} className="animate-spin" /> Registering...</> : <><CheckCircle2 size={18} /> Register College</>}
-            </button>
-          </form>
+              <button type="submit" disabled={loading} className="w-full h-10 flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover text-accent-ink text-[14px] font-medium rounded-lg btn-press btn-highlight disabled:opacity-60 cursor-pointer">
+                {loading ? <><Loader2 size={16} strokeWidth={1.5} className="animate-spin" /> Registering</> : 'Register college'}
+              </button>
+            </form>
 
-          <p className="text-center text-sm text-gray-500 dark:text-[#94A3B8] mt-4">Already have a college account? <Link to="/login" className="text-[#6C5CE7] dark:text-[#7C5CFF] font-medium hover:underline">Sign In</Link></p>
+            <p className="text-center text-[13px] text-ink-2 mt-6">
+              Already have a college account?{' '}
+              <Link to="/login" className="text-accent-text font-medium hover:underline">Sign in</Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

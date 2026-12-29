@@ -1,17 +1,26 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, CalendarDays, MessageSquareWarning, PackageSearch, BookOpen, UserRound, Images, LogOut, FlaskConical } from 'lucide-react'
+import {
+  LayoutDashboard,
+  CalendarDays,
+  MessageSquareWarning,
+  PackageSearch,
+  BookOpen,
+  UserRound,
+  Images,
+  LogOut,
+  FlaskConical,
+} from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { isDemoMode, clearDemoSession } from '../demoData'
 import Logo from './Logo'
 
 const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true },
+  { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, exact: true },
   { to: '/dashboard/notices-events', label: 'Notices & Events', icon: CalendarDays },
   { to: '/dashboard/complaints', label: 'Complaints', icon: MessageSquareWarning },
   { to: '/dashboard/lost-found', label: 'Lost & Found', icon: PackageSearch },
   { to: '/dashboard/gallery', label: 'Gallery', icon: Images },
   { to: '/dashboard/study-hub', label: 'Study Hub', icon: BookOpen },
-  { to: '/dashboard/profile', label: 'Profile', icon: UserRound },
 ]
 
 export default function Sidebar({ open, onClose }) {
@@ -30,34 +39,129 @@ export default function Sidebar({ open, onClose }) {
 
   return (
     <>
-      {open && <div className="fixed inset-0 bg-black/40 z-40 backdrop-blur-sm md:hidden" onClick={onClose} />}
-      <aside className={`fixed top-0 left-0 bottom-0 w-64 bg-white dark:bg-[#111827] border-r border-gray-200 dark:border-white/10 z-50 flex flex-col transition-transform duration-300 md:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="flex items-center gap-2.5 px-6 h-16 border-b border-gray-200 dark:border-white/10">
-          <Logo size={32} />
-          <span className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">Nex<span className="text-[#6C5CE7] dark:text-[#7C5CFF]">Campus</span></span>
+      {open && (
+        <div
+          className="fixed inset-0 bg-black/35 z-40 md:hidden"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        className={`fixed top-0 left-0 bottom-0 w-60 bg-sidebar border-r border-line z-50 flex flex-col transition-transform duration-200 ease-ui md:translate-x-0 ${
+          open ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex items-center gap-2.5 px-4 h-16 border-b border-line shrink-0">
+          <Logo size={26} />
+          <span className="text-[16px] font-semibold tracking-tight text-ink leading-none">
+            NexCampus
+          </span>
         </div>
 
-        <nav className="flex-1 p-3 overflow-y-auto flex flex-col gap-0.5">
-          {NAV_ITEMS.filter(item => user.email || item.to !== '/dashboard').map(item => (
-            <NavLink key={item.to} to={item.to} end={item.exact} onClick={onClose}
+        <nav className="flex-1 px-3 py-4 overflow-y-auto flex flex-col">
+          <p className="px-2.5 mb-2 text-xs font-normal text-ink-3">Workspace</p>
+          <div className="flex flex-col gap-0.5">
+            {NAV_ITEMS.filter(item => user.email || item.to !== '/dashboard').map(item => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.exact}
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `relative flex items-center gap-2.5 h-9 px-2.5 rounded-lg text-[14px] font-medium transition-colors duration-150 ${
+                    isActive
+                      ? 'bg-raised text-ink'
+                      : 'text-ink-2 hover:bg-raised/60 hover:text-ink'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <span
+                        className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-accent"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="w-4 h-4 flex items-center justify-center shrink-0">
+                      <item.icon
+                        size={16}
+                        strokeWidth={1.5}
+                        className={isActive ? 'text-accent-text' : 'text-ink-3'}
+                      />
+                    </span>
+                    <span className="truncate">{item.label}</span>
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </div>
+
+          <p className="px-2.5 mt-6 mb-2 text-xs font-normal text-ink-3">Account</p>
+          <div className="flex flex-col gap-0.5">
+            <NavLink
+              to="/dashboard/profile"
+              onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${isActive ? 'bg-[#EDE9FE] dark:bg-[rgba(124,92,255,0.15)] text-[#6C5CE7] dark:text-[#7C5CFF] font-semibold' : 'text-gray-500 dark:text-[#94A3B8] hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'}`
-              }>
-              <item.icon size={20} strokeWidth={2} />
-              <span>{item.label}</span>
+                `relative flex items-center gap-2.5 h-9 px-2.5 rounded-lg text-[14px] font-medium transition-colors duration-150 ${
+                  isActive
+                    ? 'bg-raised text-ink'
+                    : 'text-ink-2 hover:bg-raised/60 hover:text-ink'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <span
+                      className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-accent"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="w-4 h-4 flex items-center justify-center shrink-0">
+                    <UserRound
+                      size={16}
+                      strokeWidth={1.5}
+                      className={isActive ? 'text-accent-text' : 'text-ink-3'}
+                    />
+                  </span>
+                  <span className="truncate">Profile</span>
+                </>
+              )}
             </NavLink>
-          ))}
+          </div>
         </nav>
 
-        <div className="p-3 space-y-1 border-t border-gray-200 dark:border-white/10">
+        <div className="p-3 border-t border-line space-y-1 shrink-0">
           {demo && (
-            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-[#EDE9FE]/70 text-[#6C5CE7] dark:bg-[rgba(124,92,255,0.12)] dark:text-[#7C5CFF]">
-              <FlaskConical size={14} className="shrink-0" />
-              <span>Demo Mode · Local Data</span>
+            <div className="flex items-center gap-2 h-8 px-2.5 rounded-lg text-xs font-medium bg-accent-soft text-accent-text">
+              <FlaskConical size={14} strokeWidth={1.5} className="shrink-0" />
+              <span className="truncate">Demo mode · local data</span>
             </div>
           )}
-          <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 transition-all cursor-pointer">
-            <LogOut size={20} strokeWidth={2} /> Logout
+
+          <div className="flex items-center gap-2.5 px-2.5 py-2">
+            <div className="w-7 h-7 rounded-md bg-raised border border-line flex items-center justify-center text-xs font-medium text-ink shrink-0">
+              {user.name?.[0] || 'U'}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-medium text-ink truncate leading-tight">
+                {user.name || 'Guest'}
+              </p>
+              <p className="text-xs text-ink-3 truncate leading-tight mt-0.5">
+                {user.role || 'Visitor'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-2.5 h-9 px-2.5 rounded-lg text-[14px] font-medium text-ink-2 hover:bg-raised hover:text-bad btn-press cursor-pointer"
+          >
+            <span className="w-4 h-4 flex items-center justify-center shrink-0">
+              <LogOut size={16} strokeWidth={1.5} />
+            </span>
+            <span>Sign out</span>
           </button>
         </div>
       </aside>

@@ -1,9 +1,10 @@
 import { Loader2 } from 'lucide-react'
 
-export default function Loader({ size = 32 }) {
+export default function Loader({ label = 'Loading' }) {
   return (
-    <div className="flex items-center justify-center py-16">
-      <Loader2 size={size} className="text-blue-600 animate-spin" strokeWidth={2} />
+    <div className="flex items-center justify-center gap-2 py-16 text-ink-3 text-[13px]">
+      <Loader2 size={16} strokeWidth={1.5} className="animate-spin text-accent-text" />
+      <span>{label}</span>
     </div>
   )
 }

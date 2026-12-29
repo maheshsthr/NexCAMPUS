@@ -1,86 +1,237 @@
 import { Link } from 'react-router-dom'
-import { Bell, CalendarDays, MessageSquareWarning, PackageSearch, UserRound, CheckCircle2, Sparkles, BookOpen, ArrowRight } from 'lucide-react'
+import {
+  Bell,
+  CalendarDays,
+  MessageSquareWarning,
+  PackageSearch,
+  BookOpen,
+  UserRound,
+  ArrowRight,
+  Images,
+} from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import Logo from '../components/Logo'
 
 const FEATURES = [
-  { icon: Bell, title: 'Notice Board', desc: 'Real-time campus announcements and updates.' },
-  { icon: CalendarDays, title: 'Event Management', desc: 'Discover and register for campus events.' },
-  { icon: MessageSquareWarning, title: 'Complaint Portal', desc: 'Submit and track complaints seamlessly.' },
-  { icon: PackageSearch, title: 'Lost & Found', desc: 'Report lost items or help others find theirs.' },
-  { icon: BookOpen, title: 'Study Hub', desc: 'Access notes, papers, and study materials.' },
-  { icon: UserRound, title: 'Profile Management', desc: 'Manage your academic and personal info.' },
+  { icon: Bell, code: '01', title: 'Notice board', desc: 'Department and campus announcements organized by category with quick search' },
+  { icon: CalendarDays, code: '02', title: 'Campus events', desc: 'Dated schedules, venues, and times kept in one shared calendar view' },
+  { icon: MessageSquareWarning, code: '03', title: 'Complaint desk', desc: 'Submit facility or hostel issues and track status from pending to resolved' },
+  { icon: PackageSearch, code: '04', title: 'Lost & found', desc: 'Log misplaced or found items with last seen locations across campus' },
+  { icon: BookOpen, code: '05', title: 'Study hub', desc: 'Semester-tagged notes and syllabus files ready to download anytime' },
+  { icon: UserRound, code: '06', title: 'Member profiles', desc: 'Academic enrollment, course, semester, and college admin contacts' },
 ]
 
-function SectionTitle({ label, title, desc }) {
+const PREVIEW_NOTICES = [
+  { code: 'N-05', title: 'Mid-semester examination schedule released', category: 'Academic', date: 'Dec 28' },
+  { code: 'N-04', title: 'Extended central library reading hours', category: 'Library', date: 'Dec 26' },
+  { code: 'N-03', title: 'Wi-Fi maintenance in Academic Block B', category: 'Facility', date: 'Dec 24' },
+]
+
+const PREVIEW_EVENTS = [
+  { month: 'Jan', day: '02', title: 'InnovateX 2026 Hackathon', venue: 'Main Auditorium' },
+  { month: 'Jan', day: '07', title: 'Autumn Cultural Night', venue: 'Open Air Theatre' },
+  { month: 'Jan', day: '12', title: 'Inter-Department Cricket Cup', venue: 'Sports Ground' },
+]
+
+const STEPS = [
+  { num: '01', title: 'Join your college', desc: 'Pick your college during signup or register a new college with an admin account' },
+  { num: '02', title: 'Open the workspace', desc: 'Read notices, check upcoming dates, file complaints, or browse study files from the sidebar' },
+  { num: '03', title: 'Follow status updates', desc: 'Every complaint and lost item keeps a clear status so students and admins stay aligned' },
+]
+
+function WorkspacePreview() {
   return (
-    <div className="text-center mb-14">
-      <span className="text-xs font-bold text-[#6C5CE7] dark:text-[#7C5CFF] bg-[#EDE9FE] dark:bg-[rgba(124,92,255,0.15)] px-3 py-1.5 rounded-full uppercase tracking-wider">{label}</span>
-      <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white mt-4 tracking-tight">{title}</h2>
-      {desc && <p className="text-gray-500 dark:text-[#94A3B8] mt-3 max-w-xl mx-auto">{desc}</p>}
+    <div className="rounded-2xl border border-line bg-surface float-shadow overflow-hidden">
+      <div className="grid md:grid-cols-[200px_1fr]">
+        <div className="hidden md:flex flex-col bg-sidebar border-r border-line p-4">
+          <div className="flex items-center gap-2 mb-5">
+            <Logo size={20} />
+            <span className="text-[13px] font-semibold text-ink">NexCampus</span>
+          </div>
+          <p className="text-[12px] text-ink-3 px-2 mb-1.5">Workspace</p>
+          {[
+            { icon: Bell, label: 'Overview', active: true },
+            { icon: CalendarDays, label: 'Notices & Events' },
+            { icon: MessageSquareWarning, label: 'Complaints' },
+            { icon: PackageSearch, label: 'Lost & Found' },
+            { icon: Images, label: 'Gallery' },
+            { icon: BookOpen, label: 'Study Hub' },
+          ].map(item => (
+            <div
+              key={item.label}
+              className={`relative flex items-center gap-2 h-8 px-2 rounded-lg text-[13px] mb-0.5 ${
+                item.active ? 'bg-raised text-ink font-medium' : 'text-ink-2'
+              }`}
+            >
+              {item.active && <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-accent" />}
+              <item.icon size={14} strokeWidth={1.5} className={item.active ? 'text-accent-text' : 'text-ink-3'} />
+              <span className="truncate">{item.label}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="p-5 md:p-6">
+          <div className="flex items-center justify-between gap-4 pb-4 border-b border-line">
+            <div>
+              <p className="text-[12px] font-mono text-ink-3">Fall semester · 2026</p>
+              <p className="text-[18px] font-medium text-ink mt-0.5">Campus overview</p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 h-7 rounded-md bg-accent-soft text-accent-text text-[12px] font-mono">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+              Active term
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 py-4 border-b border-line">
+            {[
+              { label: 'Notices', value: '5', meta: '3 this week' },
+              { label: 'Upcoming events', value: '4', meta: 'Next Jan 02' },
+              { label: 'Open complaints', value: '2', meta: '1 in progress', accent: true },
+            ].map(stat => (
+              <div key={stat.label}>
+                <p className="text-[12px] text-ink-2">{stat.label}</p>
+                <p className={`text-[24px] leading-tight font-medium tabular-nums mt-1 ${stat.accent ? 'text-accent-text' : 'text-ink'}`}>
+                  {stat.value}
+                </p>
+                <p className="text-[12px] font-mono text-ink-3 tabular-nums mt-0.5">{stat.meta}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid lg:grid-cols-[1.35fr_1fr] gap-5 pt-4">
+            <div>
+              <p className="text-[12px] font-medium text-ink-2 mb-2.5">Recent notices</p>
+              <div className="divide-y divide-line border border-line rounded-xl bg-canvas/50">
+                {PREVIEW_NOTICES.map(n => (
+                  <div key={n.code} className="flex items-start justify-between gap-3 px-3.5 py-2.5">
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-medium text-ink truncate">{n.title}</p>
+                      <p className="text-[12px] text-ink-3 mt-0.5 flex items-center gap-2 font-mono">
+                        <span>{n.code}</span>
+                        <span>·</span>
+                        <span className="font-sans">{n.category}</span>
+                      </p>
+                    </div>
+                    <span className="text-[12px] font-mono text-ink-3 tabular-nums shrink-0">{n.date}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-[12px] font-medium text-ink-2 mb-2.5">Upcoming dates</p>
+              <div className="divide-y divide-line border border-line rounded-xl bg-canvas/50">
+                {PREVIEW_EVENTS.map(ev => (
+                  <div key={ev.title} className="flex items-center gap-3 px-3 py-2.5">
+                    <div className="w-10 py-1 rounded-md bg-raised border border-line text-center shrink-0">
+                      <p className="text-[11px] font-mono text-accent-text leading-none">{ev.month}</p>
+                      <p className="text-[14px] font-mono font-medium text-ink tabular-nums leading-tight mt-0.5">{ev.day}</p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-medium text-ink truncate">{ev.title}</p>
+                      <p className="text-[12px] text-ink-3 truncate">{ev.venue}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 pt-4 border-t border-line flex items-center gap-3">
+            <span className="text-[12px] text-ink-3 shrink-0">Complaints</span>
+            <div className="flex-1 h-2 rounded-full overflow-hidden bg-raised flex">
+              <div className="h-full bg-warn" style={{ width: '35%' }} />
+              <div className="h-full bg-info" style={{ width: '30%' }} />
+              <div className="h-full bg-ok" style={{ width: '35%' }} />
+            </div>
+            <span className="text-[12px] font-mono text-ink-3 tabular-nums shrink-0">1 / 1 / 1</span>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
 
 export default function Landing() {
   return (
-    <div className="w-full bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 lg:bg-fixed overflow-x-hidden animate-fadeIn">
+    <div className="min-h-screen w-full bg-canvas text-ink overflow-x-hidden">
       <Navbar />
 
-      <section id="home" className="pt-32 pb-20 md:pt-40 md:pb-28 px-6">
-        <div className="max-w-5xl mx-auto text-center">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6C5CE7] dark:text-[#7C5CFF] bg-[#EDE9FE] dark:bg-[rgba(124,92,255,0.15)] px-3 py-1.5 rounded-full uppercase tracking-wider mb-6">
-            <Sparkles size={14} /> Smart Campus Management
-          </span>
-          <h1 className="text-4xl md:text-6xl font-extrabold text-gray-900 dark:text-white leading-tight tracking-tight">
-            Everything Your Campus Needs,{' '}
-            <span className="text-[#6C5CE7] dark:text-[#7C5CFF]">One Platform</span>
-          </h1>
-          <p className="text-gray-500 dark:text-[#94A3B8] text-lg mt-5 max-w-2xl mx-auto">
-            From notices and events to complaints and study materials — NexCampus connects students, faculty, and administration seamlessly.
-          </p>
-          <div className="flex items-center justify-center gap-4 mt-8 flex-wrap">
-            <Link to="/login" className="inline-flex items-center gap-2 bg-[#6C5CE7] text-white px-7 py-3 rounded-xl font-semibold hover:bg-[#5B4BD6] dark:bg-[#7C5CFF] dark:hover:bg-[#6B4BEE] transition-all hover:-translate-y-0.5 hover:shadow-lg">Get Started <ArrowRight size={18} /></Link>
-            <button onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} className="inline-flex items-center gap-2 text-gray-700 bg-white px-7 py-3 rounded-xl font-semibold border border-gray-200 hover:border-gray-300 transition-all hover:-translate-y-0.5 cursor-pointer dark:text-gray-300 dark:bg-gray-900 dark:border-gray-700/50 dark:hover:border-gray-600">Explore Features</button>
+      <section id="home" className="pt-16 pb-20 md:pt-24 md:pb-24 px-6 md:px-8">
+        <div className="max-w-[1200px] mx-auto animate-enter">
+          <div className="max-w-2xl">
+            <p className="text-[13px] font-mono text-accent-text mb-4">
+              For colleges, faculty, and students
+            </p>
+            <h1 className="font-display text-[40px] md:text-[60px] leading-[1.04] tracking-[-0.025em] font-normal text-ink">
+              One calm desk for notices, events, and campus requests
+            </h1>
+            <p className="text-[17px] md:text-[18px] leading-[1.55] text-ink-2 mt-5 max-w-[36rem]">
+              NexCampus brings college announcements, schedules, complaints, lost items, and study files into a single workspace built for daily campus operations.
+            </p>
+            <div className="flex items-center gap-3 mt-8 flex-wrap">
+              <Link
+                to="/register"
+                className="inline-flex items-center gap-2 h-11 px-5 rounded-lg text-[14px] font-medium bg-accent hover:bg-accent-hover text-accent-ink btn-press btn-highlight"
+              >
+                Create account
+                <ArrowRight size={16} strokeWidth={1.5} />
+              </Link>
+              <Link
+                to="/login"
+                className="inline-flex items-center h-11 px-5 rounded-lg text-[14px] font-medium bg-surface hover:bg-raised border border-line text-ink btn-press"
+              >
+                Try demo workspace
+              </Link>
+            </div>
           </div>
-          <div className="mt-12 flex items-center justify-center gap-6 text-sm text-gray-400 dark:text-gray-500 flex-wrap">
-            <span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-green-500" /> Free for students</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-green-500" /> Real-time updates</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-green-500" /> 24/7 Support</span>
+
+          <div className="mt-14 md:mt-16">
+            <WorkspacePreview />
           </div>
         </div>
       </section>
 
-      <section id="features" className="py-20 px-6 bg-white dark:bg-[#1E293B]">
-        <div className="max-w-5xl mx-auto">
-          <SectionTitle label="Features" title="Everything You Need" desc="NexCampus provides all the tools to manage your campus life efficiently." />
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <section id="features" className="py-20 md:py-24 px-6 md:px-8 border-t border-line bg-surface">
+        <div className="max-w-[1200px] mx-auto">
+          <div className="max-w-xl mb-12">
+            <p className="text-[13px] font-mono text-accent-text mb-2">Modules</p>
+            <h2 className="text-[28px] md:text-[34px] leading-[1.15] tracking-[-0.015em] font-medium text-ink">
+              Every daily campus workflow, clearly separated
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 border-t border-l border-line">
             {FEATURES.map(f => (
-              <div key={f.title} className="bg-[#F8FAFC] rounded-2xl p-6 border border-gray-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-transparent group dark:bg-gray-800 dark:border-gray-700/50">
-                <div className="w-11 h-11 rounded-xl bg-[#EDE9FE] dark:bg-[rgba(124,92,255,0.15)] flex items-center justify-center text-[#6C5CE7] dark:text-[#7C5CFF] mb-4 group-hover:bg-[#6C5CE7] dark:group-hover:bg-[#7C5CFF] group-hover:text-white transition-all">
-                  <f.icon size={22} />
+              <div key={f.title} className="p-6 border-r border-b border-line">
+                <div className="flex items-center justify-between mb-6">
+                  <f.icon size={18} strokeWidth={1.5} className="text-ink-2" />
+                  <span className="text-[12px] font-mono text-ink-3 tabular-nums">{f.code}</span>
                 </div>
-                <h3 className="font-bold text-gray-900 dark:text-white mb-1.5">{f.title}</h3>
-                <p className="text-sm text-gray-500 dark:text-[#94A3B8] leading-relaxed">{f.desc}</p>
+                <h3 className="text-[16px] font-medium text-ink mb-2">{f.title}</h3>
+                <p className="text-[14px] leading-[1.55] text-ink-2">{f.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="about" className="py-20 px-6">
-        <div className="max-w-5xl mx-auto">
-          <SectionTitle label="How It Works" title="Simple & Intuitive" desc="Get started in minutes with our streamlined workflow." />
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { step: '01', title: 'Create Account', desc: 'Sign up with your university email and set up your profile in seconds.' },
-              { step: '02', title: 'Explore Dashboard', desc: 'Access notices, events, complaints, study hub, and more from one place.' },
-              { step: '03', title: 'Stay Connected', desc: 'Get real-time updates, submit complaints, and engage with campus life.' },
-            ].map(item => (
-              <div key={item.step} className="text-center">
-                <div className="w-16 h-16 rounded-2xl bg-[#6C5CE7] dark:bg-[#7C5CFF] flex items-center justify-center text-white font-extrabold text-lg mx-auto mb-5">{item.step}</div>
-                <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-2">{item.title}</h3>
-                <p className="text-sm text-gray-500 dark:text-[#94A3B8] leading-relaxed max-w-xs mx-auto">{item.desc}</p>
+      <section id="workflow" className="py-20 md:py-24 px-6 md:px-8 border-t border-line bg-canvas">
+        <div className="max-w-[1200px] mx-auto">
+          <div className="max-w-xl mb-12">
+            <p className="text-[13px] font-mono text-accent-text mb-2">How it works</p>
+            <h2 className="text-[28px] md:text-[34px] leading-[1.15] tracking-[-0.015em] font-medium text-ink">
+              Set up a college in minutes
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8 pt-6 border-t border-line">
+            {STEPS.map(step => (
+              <div key={step.num}>
+                <p className="text-[13px] font-mono text-accent-text tabular-nums mb-3">{step.num}</p>
+                <h3 className="text-[16px] font-medium text-ink mb-2">{step.title}</h3>
+                <p className="text-[14px] leading-[1.55] text-ink-2">{step.desc}</p>
               </div>
             ))}
           </div>

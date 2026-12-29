@@ -254,28 +254,28 @@ function createSeedStore() {
         _id: 'demo-gal-1',
         title: 'Opening Ceremony Highlights',
         event_name: 'InnovateX 2026',
-        image_url: svgDataUri('InnovateX 2026', 'Opening Ceremony · Main Auditorium', '#6C5CE7', '#00B4D8'),
+        image_url: svgDataUri('InnovateX 2026', 'Opening Ceremony · Main Auditorium', '#124e3b', '#1f6f54'),
         createdAt: daysFromNow(-3),
       },
       {
         _id: 'demo-gal-2',
         title: 'Stage Lights & Acoustic Set',
         event_name: 'Cultural Night',
-        image_url: svgDataUri('Cultural Night', 'Live Music · Open Air Theatre', '#7C3AED', '#EC4899'),
+        image_url: svgDataUri('Cultural Night', 'Live Music · Open Air Theatre', '#3b352d', '#7c5333'),
         createdAt: daysFromNow(-8),
       },
       {
         _id: 'demo-gal-3',
         title: 'Annual Athletics Track Finals',
         event_name: 'Sports Meet',
-        image_url: svgDataUri('Sports Meet', 'Track Finals · Campus Ground', '#059669', '#0EA5E9'),
+        image_url: svgDataUri('Sports Meet', 'Track Finals · Campus Ground', '#1e4238', '#3c6e5f'),
         createdAt: daysFromNow(-14),
       },
       {
         _id: 'demo-gal-4',
         title: 'Library Reading Commons',
         event_name: 'Campus Life',
-        image_url: svgDataUri('Campus Life', 'Central Library · Quiet Wing', '#4F46E5', '#6366F1'),
+        image_url: svgDataUri('Campus Life', 'Central Library · Quiet Wing', '#27313d', '#495a6e'),
         createdAt: daysFromNow(-21),
       },
     ],
@@ -699,7 +699,7 @@ export const demoApi = {
 
     const image_url = file
       ? URL.createObjectURL(file)
-      : svgDataUri(title, event_name || 'Campus Gallery', '#6C5CE7', '#7C3AED');
+      : svgDataUri(title, event_name || 'Campus Gallery', '#124e3b', '#1f6f54');
 
     const image = {
       _id: uid('demo-gal'),
