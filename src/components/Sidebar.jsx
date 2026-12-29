@@ -1,6 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Bell, CalendarDays, MessageSquareWarning, PackageSearch, BookOpen, UserRound, Images, LogOut } from 'lucide-react'
+import { LayoutDashboard, CalendarDays, MessageSquareWarning, PackageSearch, BookOpen, UserRound, Images, LogOut, FlaskConical } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
+import { isDemoMode, clearDemoSession } from '../demoData'
 import Logo from './Logo'
 
 const NAV_ITEMS = [
@@ -17,6 +18,16 @@ export default function Sidebar({ open, onClose }) {
   const navigate = useNavigate()
   useTheme()
   const user = JSON.parse(localStorage.getItem('user') || '{}')
+  const demo = isDemoMode()
+
+  function handleLogout() {
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    clearDemoSession()
+    navigate('/')
+    onClose()
+  }
+
   return (
     <>
       {open && <div className="fixed inset-0 bg-black/40 z-40 backdrop-blur-sm md:hidden" onClick={onClose} />}
@@ -39,7 +50,13 @@ export default function Sidebar({ open, onClose }) {
         </nav>
 
         <div className="p-3 space-y-1 border-t border-gray-200 dark:border-white/10">
-          <button onClick={() => { navigate('/'); onClose() }} className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 transition-all cursor-pointer">
+          {demo && (
+            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-[#EDE9FE]/70 text-[#6C5CE7] dark:bg-[rgba(124,92,255,0.12)] dark:text-[#7C5CFF]">
+              <FlaskConical size={14} className="shrink-0" />
+              <span>Demo Mode · Local Data</span>
+            </div>
+          )}
+          <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 transition-all cursor-pointer">
             <LogOut size={20} strokeWidth={2} /> Logout
           </button>
         </div>

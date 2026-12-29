@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Mail, Lock, LogIn, Eye, EyeOff, AlertCircle, Loader2 } from 'lucide-react'
+import { Mail, Lock, LogIn, Eye, EyeOff, AlertCircle, Loader2, GraduationCap, ShieldCheck, ArrowUpRight } from 'lucide-react'
 import Logo from '../components/Logo'
 import { login } from '../api'
+import { DEMO_CREDENTIALS } from '../demoData'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -26,6 +27,12 @@ export default function Login() {
     if (!form.password) errs.password = 'Password is required'
     else if (form.password.length < 6) errs.password = 'Min 6 characters'
     return errs
+  }
+
+  function fillDemo(cred) {
+    setForm({ email: cred.email, password: cred.password })
+    setErrors({})
+    setSubmitError('')
   }
 
   async function handleSubmit(e) {
@@ -105,6 +112,43 @@ export default function Login() {
               {loading ? <><Loader2 size={18} className="animate-spin" /> Signing in...</> : <><LogIn size={18} /> Sign In</>}
             </button>
           </form>
+
+          <div className="mt-6 rounded-2xl border border-[#6C5CE7]/25 bg-[#EDE9FE]/50 p-4 dark:border-[#7C5CFF]/25 dark:bg-[rgba(124,92,255,0.08)]">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-[#7C5CFF]">Demo Accounts</span>
+              <span className="text-[11px] font-medium text-gray-500 dark:text-[#94A3B8]">No signup needed</span>
+            </div>
+            <p className="text-xs text-gray-600 dark:text-[#94A3B8] mb-3">Preview the interface with sample data using either dummy account below.</p>
+            <div className="space-y-2.5">
+              {DEMO_CREDENTIALS.map(cred => {
+                const Icon = cred.key === 'admin' ? ShieldCheck : GraduationCap
+                return (
+                  <div
+                    key={cred.key}
+                    className="rounded-xl border border-gray-200/80 bg-white p-3 dark:border-white/10 dark:bg-[#1E293B]"
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-900 dark:text-white">
+                        <Icon size={14} className="text-[#6C5CE7] dark:text-[#7C5CFF]" />
+                        {cred.label}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => fillDemo(cred)}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6C5CE7] dark:text-[#7C5CFF] hover:bg-[#EDE9FE] dark:hover:bg-[rgba(124,92,255,0.15)] px-2 py-0.5 rounded-md transition-colors cursor-pointer"
+                      >
+                        Fill <ArrowUpRight size={12} />
+                      </button>
+                    </div>
+                    <div className="space-y-0.5 text-[11px] text-gray-600 dark:text-gray-300 font-mono break-all">
+                      <div><span className="font-sans text-gray-400 dark:text-gray-500">Email:</span> {cred.email}</div>
+                      <div><span className="font-sans text-gray-400 dark:text-gray-500">Pass:</span> {cred.password}</div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
 
           <p className="text-center text-sm text-gray-500 dark:text-[#94A3B8] mt-6">Don't have an account? <Link to="/register" className="text-[#6C5CE7] dark:text-[#7C5CFF] font-medium hover:underline">Create Account</Link></p>
         </div>
